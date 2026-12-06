@@ -1,41 +1,68 @@
 # PVMEP: PICO-VIRTUALMACHINE-EMULATOR-PROTECTION
 
-A lightweight, micro-scale CPU emulator environment designed for secure **PROTECTION**, simulating and tracing x86 (32-bit) instructions inside an isolated **4KB memory boundary** (1 CPU Page Size). 
+A lightweight, micro-scale x86 (32-bit) CPU emulator environment designed for secure **PROTECTION**, dynamic file scanning, and behavioral malware inspection inside an isolated **16 KB** memory boundary.
 
-This project serves as a foundational Proof-of-Concept (PoC) tool for secure code execution analysis, structural reverse engineering, and dynamic malware behavior inspection with zero host operating system footprint.
+Built as a core security engine for the **VORTEXIA** ecosystem, PVMEP executes and analyzes suspicious files in a completely isolated sandbox with zero host operating system footprint.
 
-## 🚀 Features
+---
 
-- **Micro-Scale Footprint:** Allocates exactly 4KB of runtime memory (the minimum physical page size) for strict memory containment.
-- **Isolated Execution:** Zero host OS interaction, preventing any simulated code from impacting or communicating with the host system.
-- **Dynamic Tracing Hook:** Implements CPU instruction hooking to log register states dynamically after every execution step.
-- **Anti-Evasion Countermeasures:** Restricts execution using instruction-count limits to immediately intercept loops or time-bomb delay tactics used by modern threats.
+## Features
 
-## 🎯 Potential Use Cases in Defensive Security
+- **Micro-Scale 16 KB Sandbox:** Allocates only 16 KB of RAM (8 KB for executable code and 8 KB for stack data) for ultra-fast, low-resource scanning.
+- **W^X Memory Protection:** Strictly separates executable code regions (`READ | EXEC`) from writable stack regions (`READ | WRITE`) to catch self-modifying code and shellcode injection attempts.
+- **Syscall & Interrupt Traps:** Intercepts unauthorized OS interrupts (`UC_HOOK_INTR`) and immediately halts execution before any host interaction can occur.
+- **Anti-Evasion Countermeasures:** Limits instruction cycles (`MAX_INSTRUCTIONS = 5000`) to detect and neutralize infinite loops or sleep-based sandbox evasion tactics.
+- **Behavioral Threat Scoring:** Evaluates suspicious actions in real time and generates a clear security report (`CLEAN`, `SUSPICIOUS`, or `MALICIOUS`).
 
-Drivers and security researchers can leverage and extend **PVMEP** for:
-1. **Web Application Firewalls (WAF):** Integrating a lightweight sandbox to dynamically analyze uploaded binaries before storing them on servers.
-2. **Intrusion Detection Systems (IDS):** Passing suspicious packet payloads (Shellcode) to the emulator to observe structural intent before reaching the target.
-3. **Polymorphic Malware Research:** Allowing obfuscated codes to safely unpack themselves within isolated memory to capture the payload signature.
-4. **IoT & Embedded Security:** Implementing a resource-friendly behavioral scanner suitable for hardware with highly constrained RAM.
+---
 
-## 🛠️ Prerequisites
+## Requirements
 
-This project utilizes the **Unicorn Engine** framework. You can install the required Python binding via pip:
+- Python 3.7 or higher
+- Unicorn Engine (`unicorn`)
+
+---
+
+## Installation
+
+1. Clone or download this repository to your local machine.
+2. Install the required dependency via terminal or command prompt:
 
 ```bash
 pip install unicorn
 ```
 
-## 💻 Usage
+---
 
-1. Save the code as `PVMEP.py`
-2. Run the script via your terminal:
+## Usage
+
+Run the scanner from the command line by passing the target file path:
+
+```bash
+python PVMEP.py path/to/file.exe
+```
+
+Or run the script directly and enter the file path when prompted:
 
 ```bash
 python PVMEP.py
 ```
 
-## 📜 License
+---
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+## Update Log
+
+### Version 1.1 (Latest)
+- **Expanded Memory Sandbox:** Upgraded isolated RAM footprint to **16 KB** (previously 4 KB) to support separate code and stack memory regions.
+- **Real File Scanning:** Added support for dynamically scanning local files from disk.
+- **Threat Detection Engine:** Integrated syscall/interrupt traps, W^X memory protection, and behavioral threat scoring.
+
+### Version 1.0
+- Initial Proof-of-Concept release with a 4 KB isolated CPU emulation boundary.
+
+---
+
+## License
+
+This project is licensed under the **MIT License**. See the `LICENSE` file for details.
+
